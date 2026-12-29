@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import textwrap
 from pathlib import Path
@@ -200,8 +201,18 @@ def test_perfect_artifact_is_accepted():
 
 def cmd_init(args: argparse.Namespace) -> int:
     name: str = args.name
+    base_dir = os.path.realpath(os.getcwd())
+    resolved = os.path.realpath(name)
+    if (
+        os.path.basename(name) != name
+        or resolved == base_dir
+        or not resolved.startswith(base_dir + os.sep)
+    ):
+        print(f"error: invalid project name '{name}'", file=sys.stderr)
+        return 1
+
     pkg = name.replace("-", "_")
-    root = Path(name)
+    root = Path(resolved)
 
     if root.exists():
         print(f"error: directory '{name}' already exists", file=sys.stderr)

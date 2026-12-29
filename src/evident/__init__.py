@@ -1,6 +1,6 @@
 """evident – a toolkit for evidence-driven applications."""
 
-from evident.core import compare, improve_and_verify
+from evident.core import compare, improve_and_verify, improve_and_verify_with_provenance
 from evident.loop import EvidenceLoop
 from evident.models import (
     Claim,
@@ -22,5 +22,6 @@ __all__ = [
     "Provenance",
     "compare",
     "improve_and_verify",
+    "improve_and_verify_with_provenance",
     "EvidenceLoop",
 ]

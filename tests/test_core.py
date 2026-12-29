@@ -2,7 +2,7 @@
 
 import pytest
 
-from evident.core import compare, improve_and_verify
+from evident.core import compare, improve_and_verify, improve_and_verify_with_provenance
 from evident.models import Decision, Diagnosis, Evaluation
 
 # ---------------------------------------------------------------------------
@@ -87,8 +87,8 @@ def test_honest_improver_decision_records_improvement():
 
 def test_provenance_opt_in():
     artifact = {"score": 0.5}
-    result = improve_and_verify(
-        artifact, _score_evaluator, _honest_improver, _strictly_better, provenance=True
+    result = improve_and_verify_with_provenance(
+        artifact, _score_evaluator, _honest_improver, _strictly_better
     )
     assert len(result) == 3
     _, decision, prov = result

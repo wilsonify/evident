@@ -44,3 +44,23 @@ def test_init_with_hyphens_creates_underscore_pkg(tmp_path, monkeypatch):
     rc = main(["init", "my-cool-app"])
     assert rc == 0
     assert (tmp_path / "my-cool-app" / "src" / "my_cool_app" / "evaluate.py").exists()
+
+
+def test_init_rejects_path_traversal(tmp_path, monkeypatch, capsys):
+    parent = tmp_path / "parent"
+    work = parent / "work"
+    work.mkdir(parents=True)
+    monkeypatch.chdir(work)
+    rc = main(["init", "../escape"])
+    assert rc == 1
+    assert "invalid project name" in capsys.readouterr().err
+    assert not (parent / "escape").exists()
+
+
+def test_init_rejects_absolute_path(tmp_path, monkeypatch, capsys):
+    target = tmp_path / "outside"
+    monkeypatch.chdir(tmp_path)
+    rc = main(["init", str(target)])
+    assert rc == 1
+    assert "invalid project name" in capsys.readouterr().err
+    assert not target.exists()

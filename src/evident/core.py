@@ -41,12 +41,7 @@ def improve_and_verify(
     improver: Improver,
     policy: Policy,
     diagnosis: Diagnosis | None = None,
-    *,
-    provenance: bool = False,
-    artifact_id: str = "artifact",
-    evaluator_id: str = "evaluator",
-    intervention_id: str = "improver",
-) -> tuple[Artifact, Decision] | tuple[Artifact, Decision, Provenance]:
+) -> tuple[Artifact, Decision]:
     """Run one full improve-and-verify cycle.
 
     The evaluator is a plain callable ``artifact -> Evaluation``.
@@ -68,18 +63,52 @@ def improve_and_verify(
     diagnosis:
         Optional diagnosis to pass to the improver.  A bare Diagnosis is
         created when omitted.
-    provenance:
-        When ``True``, also return a :class:`Provenance` record as the third
-        element of the result tuple.
-    artifact_id, evaluator_id, intervention_id:
-        Identifiers recorded in the Provenance record (used only when
-        ``provenance=True``).
 
     Returns
     -------
-    ``(accepted_artifact, decision)`` normally, or
-    ``(accepted_artifact, decision, provenance)`` when ``provenance=True``.
+    ``(accepted_artifact, decision)``.
     """
+    accepted_artifact, decision, _ = _improve_and_verify_cycle(
+        artifact, evaluator, improver, policy, diagnosis
+    )
+    return accepted_artifact, decision
+
+
+def improve_and_verify_with_provenance(
+    artifact: Artifact,
+    evaluator: Evaluator,
+    improver: Improver,
+    policy: Policy,
+    diagnosis: Diagnosis | None = None,
+    *,
+    artifact_id: str = "artifact",
+    evaluator_id: str = "evaluator",
+    intervention_id: str = "improver",
+) -> tuple[Artifact, Decision, Provenance]:
+    """Run a cycle and return the accepted artifact, decision and provenance."""
+    return _improve_and_verify_cycle(
+        artifact,
+        evaluator,
+        improver,
+        policy,
+        diagnosis,
+        artifact_id=artifact_id,
+        evaluator_id=evaluator_id,
+        intervention_id=intervention_id,
+    )
+
+
+def _improve_and_verify_cycle(
+    artifact: Artifact,
+    evaluator: Evaluator,
+    improver: Improver,
+    policy: Policy,
+    diagnosis: Diagnosis | None = None,
+    *,
+    artifact_id: str = "artifact",
+    evaluator_id: str = "evaluator",
+    intervention_id: str = "improver",
+) -> tuple[Artifact, Decision, Provenance]:
     if diagnosis is None:
         diagnosis = Diagnosis(summary="no diagnosis provided")
 
@@ -89,17 +118,13 @@ def improve_and_verify(
     decision = compare(before, after, policy)
 
     accepted_artifact = candidate if decision.accepted else artifact
-
-    if provenance:
-        prov = Provenance(
-            artifact_id=artifact_id,
-            evaluator_id=evaluator_id,
-            before=before,
-            after=after,
-            decision=decision,
-            diagnosis=diagnosis,
-            intervention_id=intervention_id,
-        )
-        return accepted_artifact, decision, prov
-
-    return accepted_artifact, decision
+    prov = Provenance(
+        artifact_id=artifact_id,
+        evaluator_id=evaluator_id,
+        before=before,
+        after=after,
+        decision=decision,
+        diagnosis=diagnosis,
+        intervention_id=intervention_id,
+    )
+    return accepted_artifact, decision, prov

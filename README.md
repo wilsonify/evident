@@ -157,14 +157,14 @@ def require_both_improve(before: Evaluation, after: Evaluation) -> Decision:
 
 ---
 
-## Provenance (opt-in)
+## Provenance
 
 By default `improve_and_verify` returns `(artifact, decision)`.
-Pass `provenance=True` to also get a structured record:
+Use `improve_and_verify_with_provenance` to also get a structured record:
 
 ```python
-result, decision, prov = improve_and_verify(
-    artifact, evaluate, improve, policy, provenance=True
+result, decision, prov = improve_and_verify_with_provenance(
+    artifact, evaluate, improve, policy
 )
 print(prov.to_dict())
 # {
